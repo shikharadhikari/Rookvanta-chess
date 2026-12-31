@@ -235,21 +235,3 @@ select, .code-input { font: inherit; padding: 5px 8px; border: 2px inset var(--r
 .arrow-green polyline { stroke: #3f8f2f; } .arrow-green polygon { fill: #3f8f2f; }
 .arrow-red polyline { stroke: #c02a2a; } .arrow-red polygon { fill: #c02a2a; }
 .arrow-blue polyline { stroke: #2b66b8; } .arrow-blue polygon { fill: #2b66b8; }
-
-
-/* Developer credit */
-.dev-credit {
-  display: block;
-  width: fit-content;
-  margin: 16px auto;
-  padding: 6px 10px;
-  font: inherit;
-  font-size: 13px;
-  color: inherit;
-  opacity: 0.75;
-}
-
-.dev-credit:hover,
-.dev-credit:focus-visible {
-  opacity: 1;
-}
