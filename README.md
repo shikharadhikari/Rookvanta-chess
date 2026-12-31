@@ -3,13 +3,74 @@
 Five experimental chess games for two players, on one device or online with a party code. No accounts.
 
 ## Web Link
+
 [Game](https://rookvanta.shikharadhikari7.workers.dev/)
+
+## Game modes
+
+| Mode | Category | Difficulty | How you win |
+|---|---|---|---|
+| The Mutation | Evolution / Strategy | 2 / 5 | Checkmate |
+| The Contract | Bluffing / Psychological Warfare | 3 / 5 | Checkmate |
+| The Architect | Territory / Battlefield Construction | 4 / 5 | Checkmate |
+| The Time Debt | Time / Risk / Strategy | 3 / 5 | Checkmate |
+| The Prophecy | Prediction / Strategy | 3 / 5 | 10 prophecy points or checkmate |
+
+### The Mutation
+
+Every capture teaches your piece the way its victim moved.
+
+- A capturing piece keeps its own movement and gains the captured piece's movement.
+- Each piece can inherit at most two abilities, which last for the whole match.
+- Kings never inherit. Pawns keep their pawn movement, and promoted pawns keep what they learned.
+- Small badges on the board show what each piece has inherited.
+
+### The Contract
+
+Sign two secret contracts and spring them when your opponent walks into one.
+
+Each player chooses two of five cards. Each card activates by itself and works once.
+
+| Contract | Triggers when | Effect |
+|---|---|---|
+| Knight's Sacrifice | Your knight is captured | You make two moves; the second may not capture |
+| Queen's Gambit | Your queen captures | A shield turns away the next capture against you |
+| Pawn's Revenge | Your pawn is captured | Your next pawn move may be a double step from any rank |
+| Rook's Ambush | Your rook captures | Your next rook move may turn a corner for one extra square |
+| Last Stand | Your king is put in check | After escaping, you make one move with no capture or check |
+
+### The Architect
+
+Raise walls, towers and bridges until the board becomes a battlefield.
+
+- Each player has 5 construction points. A turn is either a move, a build or a demolition.
+- **Wall (1 point):** blocks movement between two squares. Knights jump it.
+- **Tower (2 points):** fills a square. Your pieces next to it may go one step further.
+- **Bridge (2 points):** opens a wall so pieces can cross.
+- **Demolish (1 point):** removes a structure next to one of your pieces.
+
+### The Time Debt
+
+Borrow moves from your future. The clock always collects.
+
+- Borrow up to two extra moves on your turn.
+- Each extra move played costs you one future turn.
+- You cannot borrow while in debt or in check.
+- A move that gives check ends your turn at once.
+
+### The Prophecy
+
+Make the foretold come true.
+
+- A round is five moves by each player.
+- Each round you get one secret prophecy, and one public prophecy is open to both players.
+- Each prophecy is worth points, for example capturing a knight, castling or promoting a pawn.
+- The first player to 10 points wins. Checkmate also wins at once.
 
 ## What is included
 
 - Home, Game Modes, Play Online, About, Rules and Credits pages.
 - Online play with a six-character party code or invite link, reconnection, take-back and draw offers, and rematch.
-- The Mutation, The Contract, The Architect, The Time Debt and The Prophecy.
 - Drag and drop (mouse and touch) or click to move; right-click arrows and square marks.
 - Legal-move display, captures, check, checkmate, stalemate, repetition, fifty-move and material draws.
 - Castling, en passant and promotion with a piece chooser.
