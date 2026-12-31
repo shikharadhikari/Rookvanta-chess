@@ -1,30 +1,16 @@
 # Rookvanta, the Unorthodox Chess Club
 
 Five experimental chess games for two players, on one device or online with a party code. No accounts.
-To put it on the internet, follow [DEPLOY.md](DEPLOY.md).
 
-## Install and run
-
-Needs Node.js 20 or newer.
-
-    npm install
-    npm run dev        # development server, address printed in the terminal (usually http://localhost:5173)
-    npm run build      # type-check, then write a self-contained dist/index.html
-    npm run preview    # serve the built site
-    npm test           # rule and room tests, including a comparison with chess.js
-    npm run online     # build, then run the site with its game server at http://localhost:8787
-    npm run deploy     # build and upload to your Cloudflare account
-
-`dist/index.html` also opens directly from disk.
-
-Optional browser test: after `npm run build`, run `node scripts/e2e.mjs`. It needs Playwright
-(`npm i -D playwright && npx playwright install chromium`).
+## Web Link
+[Game](https://rookvanta.shikharadhikari7.workers.dev/)
 
 ## What is included
 
 - Home, Game Modes, Play Online, About, Rules and Credits pages.
 - Online play with a six-character party code or invite link, reconnection, take-back and draw offers, and rematch.
 - The Mutation, The Contract, The Architect, The Time Debt and The Prophecy.
+- Drag and drop (mouse and touch) or click to move; right-click arrows and square marks.
 - Legal-move display, captures, check, checkmate, stalemate, repetition, fifty-move and material draws.
 - Castling, en passant and promotion with a piece chooser.
 - Undo, restart, new game, resign, flip board, move history, captured pieces, end-game dialog.
@@ -58,32 +44,3 @@ Optional browser test: after `npm run build`, run `node scripts/e2e.mjs`. It nee
 - Contracts and difficulty ratings have not been balanced through human play-testing.
 - Walls are thin targets on small phones; the Works office panel also lists them.
 - Fonts come from Google Fonts; offline, the site falls back to system serifs.
-
-## Folder structure
-
-    src/
-      engine/       gameTypes, chessEngine (movement), moveValidation (legality), gameState (turns, results)
-      games/        one rules.ts per mode, index.ts (registry), catalog.ts (player-facing text)
-      components/   ChessBoard, ChessPiece, GameCard, GameHeader, GameControls, PlayerPanel, MoveHistory,
-                    and one panel per mode
-      pages/        Home, GameSelection, GamePage, Online, OnlineRoom, Rules, About
-      online/       protocol, room.ts (the referee), useRoom (browser connection)
-      assets/       icons/ (logo), illustrations/ (mode artwork)
-      audio/        move and capture sounds
-      styles/       theme.css, global.css
-    worker/         Cloudflare Worker and the Durable Object that holds each room
-    tests/          rule and room tests
-    scripts/        browser tests
-
-## Extending
-
-- **New mode:** add its id to `ModeId`, write `games/<name>/rules.ts` using the `ModeRules` hooks,
-  register it, add its text to `catalog.ts` and a panel in `GamePage.tsx`. A new kind of movement
-  also needs a change in `chessEngine.ts`.
-- **Online rules:** `src/online/room.ts` calls the same `applyAction` as local play. A new mode with secrets
-  must hide them in `redact`.
-
-## About chess.js
-
-Movement is custom, because mutations, walls and towers change how pieces move, which chess.js cannot express.
-chess.js is used in the tests to confirm that ordinary moves match standard chess.

@@ -6,6 +6,7 @@ import { colorName, fileOf, name, PIECE_NAMES, rankOf, sq } from '../../engine/c
 import type { Move, Position, Square } from '../../engine/gameTypes';
 import { edgeName, edgeSquares } from '../../games/architect/rules';
 import { AbilityBadge, ChessPiece } from '../ChessPiece/ChessPiece';
+import { useBoardInput, type Arrow } from './useBoardInput';
 
 export interface EdgeTarget { edge: string; label: string }
 
@@ -19,6 +20,10 @@ interface Props {
   buildSquares: Square[];
   edgeTargets: EdgeTarget[];
   onSquare: (s: Square) => void;
+  /** Which pieces may be picked up right now. */
+  canDrag: (s: Square) => boolean;
+  onSelect: (s: Square | null) => void;
+  onDrop: (from: Square, to: Square) => void;
   onEdge: (edge: string) => void;
   onHover: (s: Square | null) => void;
   /** Inspect a wall or bridge. */
@@ -27,6 +32,10 @@ interface Props {
 
 export function ChessBoard(p: Props) {
   const { pos, flipped } = p;
+  const input = useBoardInput({
+    pos, flipped, selected: p.selected, canDrag: p.canDrag, onSelect: p.onSelect, onDrop: p.onDrop, onClick: p.onSquare,
+  });
+  const held = input.drag ? pos.board[input.drag.from] : null;
   const column = (s: Square) => (flipped ? 7 - fileOf(s) : fileOf(s));
   const row = (s: Square) => (flipped ? rankOf(s) : 7 - rankOf(s));
   const squares = Array.from({ length: 64 }, (_, i) => {
@@ -49,7 +58,13 @@ export function ChessBoard(p: Props) {
 
   return (
     <div className="board-frame">
-      <div className="board" role="grid" aria-label="Chessboard">
+      <div
+        className={`board ${input.drag ? 'dragging' : ''}`}
+        role="grid"
+        aria-label="Chessboard"
+        ref={input.board}
+        {...input.boardEvents}
+      >
         {squares.map((s) => {
           const piece = pos.board[s];
           const tower = pos.structures.towers.find((t) => t.square === s);
@@ -61,6 +76,11 @@ export function ChessBoard(p: Props) {
           if (target) classes.push(target.capture !== undefined ? 'capture' : 'target');
           if (target?.boosted) classes.push('special');
           if (p.buildSquares.includes(s)) classes.push('buildable');
+          if (p.canDrag(s)) classes.push('draggable');
+          if (input.drag?.from === s) classes.push('lifted');
+          if (input.drag && input.drag.over === s) classes.push('over');
+          const mark = input.marks.find((m) => m.square === s);
+          if (mark) classes.push(`marked mark-${mark.color}`);
           let label = name(s);
           if (piece) label += `, ${colorName(piece.color)} ${PIECE_NAMES[piece.type]}`;
           if (piece?.abilities.length) label += ` with ${piece.abilities.map((a) => PIECE_NAMES[a]).join(' and ')} movement`;
@@ -74,7 +94,7 @@ export function ChessBoard(p: Props) {
               data-square={name(s)}
               aria-label={label}
               title={label}
-              onClick={() => p.onSquare(s)}
+              onClick={(e) => input.onSquareClick(s, e)}
               onMouseEnter={() => p.onHover(s)}
               onMouseLeave={() => p.onHover(null)}
               onFocus={() => p.onHover(s)}
@@ -109,6 +129,15 @@ export function ChessBoard(p: Props) {
             </button>
           );
         })}
+        <Arrows arrows={input.arrows} column={column} row={row} />
+        {input.drag && held && (
+          <span
+            className="held"
+            style={{ left: input.drag.x, top: input.drag.y, width: input.drag.size, height: input.drag.size }}
+          >
+            <ChessPiece type={held.type} color={held.color} />
+          </span>
+        )}
         {p.edgeTargets.map((t) => (
           <button
             key={t.edge}
@@ -132,6 +161,36 @@ function TowerIcon({ owner }: { owner: 'w' | 'b' }) {
       <path className="stone" d="M9 43V18H6V7h7v4h6V7h7v4h6V7h7v11h-3v25z" />
       <path className="mortar" d="M9 26h27M9 34h27M18 18v8M28 26v8M16 34v9" />
       <path className="flag" d="M22.500 9V0l12 3.500-12 3.500" />
+    </svg>
+  );
+}
+
+/** Drawn in board units: one square is 1×1. Knight-shaped arrows bend like the move. */
+function Arrows({ arrows, column, row }: { arrows: Arrow[]; column: (s: Square) => number; row: (s: Square) => number }) {
+  return (
+    <svg className="arrows" viewBox="0 0 8 8" aria-hidden="true">
+      {arrows.map((a) => {
+        const start = { x: column(a.from) + 0.5, y: row(a.from) + 0.5 };
+        const end = { x: column(a.to) + 0.5, y: row(a.to) + 0.5 };
+        const dx = Math.abs(end.x - start.x);
+        const dy = Math.abs(end.y - start.y);
+        const bend = dx && dy && dx + dy === 3 ? (dx === 2 ? { x: end.x, y: start.y } : { x: start.x, y: end.y }) : null;
+        const prior = bend ?? start;
+        const length = Math.hypot(end.x - prior.x, end.y - prior.y);
+        const ux = (end.x - prior.x) / length;
+        const uy = (end.y - prior.y) / length;
+        const neck = { x: end.x - ux * 0.42, y: end.y - uy * 0.42 };
+        const first = bend ?? neck;
+        const lead = Math.hypot(first.x - start.x, first.y - start.y);
+        const tail = { x: start.x + ((first.x - start.x) / lead) * 0.3, y: start.y + ((first.y - start.y) / lead) * 0.3 };
+        const head = `${end.x},${end.y} ${neck.x - uy * 0.28},${neck.y + ux * 0.28} ${neck.x + uy * 0.28},${neck.y - ux * 0.28}`;
+        return (
+          <g key={`${a.from}-${a.to}`} className={`arrow arrow-${a.color}`} data-arrow={`${name(a.from)}-${name(a.to)}`}>
+            <polyline points={[tail, ...(bend ? [bend] : []), neck].map((p) => `${p.x},${p.y}`).join(' ')} />
+            <polygon points={head} />
+          </g>
+        );
+      })}
     </svg>
   );
 }

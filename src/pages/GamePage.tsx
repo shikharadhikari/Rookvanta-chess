@@ -159,6 +159,14 @@ export function Match({ mode, state, seq, viewer, interactive, act, controls, ga
     // Any square may be selected for inspection; only your own pieces show moves.
     setSelected(selected === s ? null : s);
   };
+  const canDrag = (s: Square) =>
+    interactive && !state.result && !promotion && tool === 'move' && pos.board[s]?.color === pos.turn;
+  const onDrop = (from: Square, to: Square) => {
+    const move = legal.find((m) => m.from === from && m.to === to);
+    if (!move) return;
+    if (move.promotion) setPromotion(move);
+    else act({ kind: 'move', from, to });
+  };
   const onEdge = (edge: string) => {
     const build = builds.find((b) => b.kind === tool && 'edge' in b && b.edge === edge);
     if (build) act({ kind: 'structure', action: build });
@@ -197,6 +205,9 @@ export function Match({ mode, state, seq, viewer, interactive, act, controls, ga
           buildSquares={buildSquares}
           edgeTargets={edgeTargets}
           onSquare={onSquare}
+          canDrag={canDrag}
+          onSelect={setSelected}
+          onDrop={onDrop}
           onEdge={onEdge}
           onHover={setHover}
           onWall={setWall}
@@ -233,7 +244,8 @@ export function Match({ mode, state, seq, viewer, interactive, act, controls, ga
           <h2 className="titlebar">How to play</h2>
           <div className="body">
             <p><b>Goal:</b> {info.goal}</p>
-            <p>Click a piece, then a marked square. Dots are moves, rings are captures, gold marks a special move.</p>
+            <p>Drag a piece, or click it and then a marked square. Dots are moves, rings are captures, gold marks a special move.</p>
+            <p>Right-drag to draw an arrow and right-click to mark a square (Shift, Ctrl or Alt change the colour). A left click clears them.</p>
             <details>
               <summary>Rules of {info.name}</summary>
               <ol>

@@ -8,7 +8,7 @@ const shots = process.env.SHOTS ?? 'test-shots';
 const browser = await chromium.launch();
 
 for (const [label, viewport] of [['desktop', { width: 1200, height: 900 }], ['mobile', { width: 375, height: 740 }]]) {
-  const page = await browser.newPage({ viewport });
+  const page = await browser.newPage({ viewport, hasTouch: label === 'mobile' });
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && !/Failed to load resource/.test(m.text()) && errors.push(m.text()));
@@ -33,6 +33,37 @@ for (const [label, viewport] of [['desktop', { width: 1200, height: 900 }], ['mo
   await move('d7d5', 'e4d5'); assert.equal(await bursts(), 4, 'capture sound');
   await button('Sound: on'); await move('d8d5'); assert.equal(await bursts(), 4, 'muted');
   await button('Sound: off'); assert.equal(await bursts(), 5, 'unmuted');
+  await button('Restart'); await button('Yes');
+
+  // Dragging, arrows and marks
+  await go('play-mutation');
+  await page.locator('.board').scrollIntoViewIfNeeded();
+  const centre = async (s) => { const b = await page.locator(`[data-square="${s}"]`).boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };
+  const drag = async (from, to, button = 'left') => {
+    await page.mouse.move(...(await centre(from))); await page.mouse.down({ button });
+    await page.mouse.move(...(await centre(to)), { steps: 5 }); await page.mouse.up({ button });
+  };
+  await page.mouse.move(...(await centre('e2'))); await page.mouse.down();
+  assert.equal(await page.locator('.held').count(), 1, 'piece is lifted on press');
+  assert.equal(await page.locator('.square.target').count(), 2);
+  await page.mouse.move(...(await centre('e5')), { steps: 5 }); await page.mouse.up();
+  assert.match(await aria('e2'), /White pawn/, 'illegal drop snaps back'); assert.equal(await page.locator('.held').count(), 0);
+  await click('[data-square="e2"]'); assert.equal(await page.locator('.square.selected').count(), 0, 'second click deselects');
+  await drag('e2', 'e4'); assert.match(await aria('e4'), /White pawn/);
+  await drag('e2', 'e5'); assert.match(await aria('e4'), /White pawn/);
+  await drag('g8', 'f6', 'right'); await drag('b1', 'b5', 'right'); await drag('d4', 'd4', 'right');
+  assert.equal(await page.locator('[data-arrow]').count(), 2); assert.equal(await page.locator('.square.marked').count(), 1);
+  if (label === 'desktop') await shot('arrows', false);
+  await drag('b1', 'b5', 'right'); assert.equal(await page.locator('[data-arrow]').count(), 1, 'same arrow again removes it');
+  await click('[data-square="a4"]'); assert.equal(await page.locator('[data-arrow], .square.marked').count(), 0, 'left click clears');
+  await drag('e7', 'e5'); assert.match(await aria('e5'), /Black pawn/);
+  if (label === 'mobile') {
+    const cdp = await page.context().newCDPSession(page);
+    const touch = (type, p) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: p ? [{ x: p[0], y: p[1] }] : [] });
+    const [a, b] = [await centre('g1'), await centre('f3')];
+    await touch('touchStart', a); await touch('touchMove', [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]); await touch('touchMove', b); await touch('touchEnd');
+    await page.waitForFunction(() => document.querySelector('[data-square="f3"]').getAttribute('aria-label').includes('White knight'));
+  }
   await button('Restart'); await button('Yes');
 
   // Captured pieces must sit inside their player's panel
