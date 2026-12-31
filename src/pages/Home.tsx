@@ -53,7 +53,6 @@ export function Home() {
           </div>
         </section>
       </div>
-      <a className="dev-credit" href="https://shikharadhikari.com.np" target="_blank" rel="noopener noreferrer">More games at shikharadhikari.com.np</a>
     </>
   );
 }
