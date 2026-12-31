@@ -1,0 +1,16 @@
+/* Layout: a single framed column like an old club site; game pages are board plus a side stack of windows. */
+:root {
+  color-scheme: light;
+  --paper: #efe4c8;
+  --sheet: #f7f0dc;
+  --ink: #241710;
+  --brown: #4a2e1c;
+  --burgundy: #722031;
+  --forest: #2c4a30;
+  --gold: #b48a2c;
+  --rule: #8a7354;
+  --light-square: #e6c999;
+  --dark-square: #9a6a42;
+  --display: 'IM Fell English SC', 'IM Fell English', 'Book Antiqua', Palatino, serif;
+  --body: 'Gentium Book Plus', Georgia, 'Times New Roman', serif;
+}
